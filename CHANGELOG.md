@@ -1,5 +1,14 @@
 # Change Logs
 
+## v0.0.5
+
+ - add `node.distribute` ( center / spread / top / bottom ): `center` ( default ) / `top` / `bottom`
+   stack nodes closely so a column's height follows its total value, and put the column at the center /
+   top / bottom; `spread` fills the whole height with the leftover space between nodes ( the layout
+   before this version )
+ - default layout changes: nodes are now stacked and vertically centered, set `node.distribute` to
+   `spread` for the old look
+
 ## v0.0.4
 
  - add `tabinfo`: descriptions ( en / zh-TW ) of the config sections, shown on the section tabs in the makechart style panel ( needs @plotdb/chart >= 3.17.0 )

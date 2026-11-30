@@ -77,7 +77,7 @@ by-source = (a, b) -> (by-breadth(a.source, b.source)) or (a.index - b.index)
 by-target = (a, b) -> (by-breadth(a.target, b.target)) or (a.index - b.index)
 
 layout = ({nodes, links}, opt) ->
-  {x0, y0, x1, y1, dx, dy, align, sort, iterations, by-column} = opt
+  {x0, y0, x1, y1, dx, dy, align, sort, iterations, by-column, distribute} = opt
   for n in nodes
     n.value = Math.max(sum(n.source-links, (.value)), sum(n.target-links, (.value)))
   # depth / height: 最長路徑. 迴圈已經拿掉, 一定會收斂
@@ -209,6 +209,19 @@ layout = ({nodes, links}, opt) ->
     for j from columns.length - 2 to 0 by -1 => relax columns[j], alpha, beta, false
     for j from 1 til columns.length => relax columns[j], alpha, beta, true
 
+  # distribute 不是 spread 時, 把每欄的節點緊密堆起來 ( 間距 py ), 依欄的總量決定高度, 再靠上 / 置中 / 靠下.
+  # 順序沿用上面調整後的結果, 只是不再撐滿整個高度
+  if (f = {top: 0, center: 0.5, bottom: 1}[distribute])? =>
+    for c in columns
+      if resort => c.sort by-breadth
+      y = y0 + (y1 - y0 - sum(c, (n) -> n.y1 - n.y0) - (c.length - 1) * py) * f
+      for n in c
+        h = n.y1 - n.y0
+        n.y0 = y
+        n.y1 = y + h
+        y = n.y1 + py
+    if resort => reorder-links nodes
+
   # 每條連結在兩端的位置 ( 線的中心 )
   for n in nodes
     [a, b] = [n.y0, n.y0]
@@ -256,6 +269,7 @@ mod = ({context, t}) ->
         sort: type: \choice, values: <[auto value name none]>, default: \auto, desc: {en: "order of nodes within a column: auto lets the layout reorder them to untangle links, value puts larger ones first, name sorts by name, none keeps the data order", "zh-TW": "同一欄節點的順序：auto 由版面自動調整以減少交錯，value 數值大的在前，name 依名稱排序，none 維持資料順序"}
         # auto: 只有兩欄時當邊列表 ( 同名同一節點 ), 接成迴圈就改以欄位區分; 三欄以上以欄位區分
         merge: type: \choice, values: <[auto name column]>, default: \auto, desc: {en: "when two cells are the same node: name merges the same name anywhere ( an edge list that can chain into many levels ), column keeps each path column as its own level, auto uses name for two columns ( column if that forms a loop ) and column for three or more", "zh-TW": "哪些格子算同一個節點：name 同名就合併 ( 邊列表，可以接成多層 )，column 每個 path 欄位各自一層，auto 在只有兩欄時用 name ( 會接成迴圈就改用 column )，三欄以上用 column"}
+        distribute: type: \choice, values: <[center spread top bottom]>, default: \center, desc: {en: "how nodes in a column use the height: center / top / bottom stack the nodes closely so a column's height follows its total value, then center it or put it at the top / bottom; spread fills the whole height with the leftover space between nodes, so every column looks equally tall", "zh-TW": "同一欄的節點怎麼使用高度：center / top / bottom 把節點緊密堆疊，讓欄的高度跟著該欄的總數值，再垂直置中或靠上 / 靠下；spread 把多出來的空間分到節點之間、撐滿整個高度，每欄看起來一樣高"}
         iterations: type: \number, default: 6, min: 0, max: 32, step: 1, desc: {en: "passes of adjusting node positions to straighten the links; 0 just stacks the nodes", "zh-TW": "調整節點位置讓連結變直的次數；0 表示只把節點依序堆疊"}
       link:
         color: type: \choice, values: <[source target gradient none]>, default: \source, desc: {en: "link color: source or target uses the color of that end node, gradient blends from source to target, none uses the text color", "zh-TW": "連結的顏色：source / target 取該端節點的顏色，gradient 從來源漸變到目標，none 使用文字顏色"}
@@ -346,6 +360,7 @@ mod = ({context, t}) ->
       align: cfg.align, sort
       iterations: cfg.iterations ? 6
       by-column: @by-column
+      distribute: cfg.distribute or \center
     }
     @box = box
 

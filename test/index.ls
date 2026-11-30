@@ -45,18 +45,30 @@ data =
     d = stage 30
     delete d.binding.value
     d
+  # 漏斗: 有人走到一半就離開 ( 後面的格子是空的 ), 最後一欄的總量比前面少.
+  # 只有一格的列沒有連結, 不會畫出來, 所以第一欄跟第二欄一樣多
+  funnel:
+    raw: [
+      <[官網 註冊 付費 30]>, <[官網 註冊 _ 50]>
+      <[廣告 註冊 付費 10]>, <[廣告 註冊 _ 40]>
+    ].map -> {a: it.0, b: (if it.1 == \_ => '' else it.1), c: (if it.2 == \_ => '' else it.2), value: +it.3}
+    binding:
+      path: [{key: \a}, {key: \b}, {key: \c}]
+      value: {key: \value}
   single: edges [<[A B 1]>]
   empty: {raw: [], binding: stage!binding}
 
 cases = []
 
-for k in <[stage many edge cycle gap count single empty]> =>
+for k in <[stage many edge cycle gap count funnel single empty]> =>
   cases.push {name: "data:#k", data: k}
 
 for align in <[left right center]> =>
   cases.push {name: "align:#align", data: \edge, config: {node: {align}}}
 for sort in <[value name none]> =>
   cases.push {name: "sort:#sort", data: \stage, config: {node: {sort}}}
+for distribute in <[spread top bottom]> =>
+  cases.push {name: "distribute:#distribute", data: \funnel, config: {node: {distribute}}}
 for color in <[target gradient none]> =>
   cases.push {name: "link-color:#color", data: \stage, config: {link: {color}}}
 
