@@ -1,5 +1,10 @@
 # Change Logs
 
+## v0.0.6
+
+ - specify the `@makechart/base` version in `extend` ( `^0.2.2` ), instead of always loading the latest base ( main )
+
+
 ## v0.0.5
 
  - add `node.distribute` ( center / spread / top / bottom ): `center` ( default ) / `top` / `bottom`

@@ -2,7 +2,7 @@ module.exports =
   pkg:
     name: 'sankey', version: '0.0.2'
     # lite: 不帶 d3 的 base. 版面自己算 ( 移植 d3-sankey ), 補間走 chart.anim
-    extend: {name: "@makechart/base", path: "lite/index.html"}
+    extend: {name: "@makechart/base", version: "^0.2.2", path: "lite/index.html"}
     dependencies: []
     i18n:
       "zh-TW":
