@@ -1,5 +1,10 @@
 # Change Logs
 
+## v0.0.7
+
+ - add style presets ( `mod.styles` ): `default`, `gradient` ( gradient links ), `thin`, `bold`, `minimal`
+ - snapshot `data:empty` updated: the chart core now writes "No data to show" when there is no data
+
 ## v0.0.6
 
  - specify the `@makechart/base` version in `extend` ( `^0.2.2` ), instead of always loading the latest base ( main )

@@ -95,3 +95,15 @@ mctest.suite {
   # 漸層 id 每次都不同
   normalize: [[/sankey-[a-z0-9]+/g, 'sankey-ID']]
 }
+
+# 樣式預設集 ( mod.styles ): 直接拿 mod 裡的 config 套, 跟網站一樣只合併部分設定.
+# 節點的設定會改排版, 所以從 parse 重來
+style = (id) -> (c) ->
+  c.config c.mod.styles.find(-> it.id == id).config
+  c.parse!; c.bind!; c.resize!; c.render!
+mctest.suite {
+  data: {edge: data.edge}, size: [560, 340]
+  normalize: [[/sankey-[a-z0-9]+/g, 'sankey-ID']]
+  cases: <[default gradient thin bold minimal]>.map (id) ->
+    name: "style-#id", data: \edge, steps: [style(id)]
+}

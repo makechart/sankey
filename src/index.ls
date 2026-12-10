@@ -1,6 +1,6 @@
 module.exports =
   pkg:
-    name: 'sankey', version: '0.0.2'
+    name: 'sankey', version: '0.0.7'
     # lite: 不帶 d3 的 base. 版面自己算 ( 移植 d3-sankey ), 補間走 chart.anim
     extend: {name: "@makechart/base", version: "^0.2.2", path: "lite/index.html"}
     dependencies: []
@@ -254,6 +254,28 @@ mod = ({context, t}) ->
     binding:
       path: [{key: \source}, {key: \via}, {key: \target}]
       value: {key: \value, unit: \PJ}
+  # 樣式預設集: 網站先把設定重設成預設值, 再深度合併 config. 所以只寫跟預設不同的部分
+  styles:
+    * id: \default, name: {en: "Default", "zh-TW": "預設"}, config: {}
+    # 連結從來源的顏色漸變到目標的顏色
+    * id: \gradient, name: {en: "Gradient links", "zh-TW": "漸層連結"}
+      config: link: {color: \gradient, opacity: 0.5}
+    # 細節點、間距大、連結較淡, 版面輕盈
+    * id: \thin, name: {en: "Thin", "zh-TW": "細節點"}
+      config:
+        node: {width: 4, padding: 18}
+        link: {opacity: 0.3, curvature: 0.6}
+    # 粗節點、節點緊靠, 連結較濃; 只寫名稱不寫數值
+    * id: \bold, name: {en: "Bold", "zh-TW": "粗節點"}
+      config:
+        node: {width: 26, padding: 4}
+        link: {opacity: 0.55}
+        label: {value: false}
+    # 極簡: 灰色的淡連結, 只有節點帶顏色
+    * id: \minimal, name: {en: "Minimal", "zh-TW": "極簡"}
+      config:
+        node: {width: 8}
+        link: {color: \none, opacity: 0.15}
   config: do ->
     c = chart.utils.config.from {preset: \default, tip: \tip, label: \label}
     # 去掉尾端的 0: 6.00 -> 6, 14.0 -> 14
